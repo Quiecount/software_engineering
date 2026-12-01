@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 运行时上传的图片（程序自动创建目录）
+backend/app/static/uploads/
+
+# Node
+node_modules/
+frontend/dist/
+
+# 日志
+*.log
+
+# 工具产物
+.codely-cli/
+
+# 系统文件
+Thumbs.db
+.DS_Store
