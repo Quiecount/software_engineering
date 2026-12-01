@@ -111,18 +111,33 @@ tests/                       # 测试相关（Postman 集合 / pytest）
 
 ## 快速开始
 
+详细步骤见两份指南（含常见报错处理，可直接交给 AI 按文档执行）：
+
+- 《数据库连接指南-唐瑀含-蓝莹-马奕颖.md》——在任何电脑上连接自己的 MySQL 并初始化数据
+- 《前后端启动指南-唐瑀含-蓝莹-马奕颖.md》——启动后端（5000）与前端（5173）
+
 ### 环境要求
 
 - Python 3.8+
-- Node.js 16+
-- MySQL 8.0+
+- Node.js 18+
+- MySQL 5.7 / 8.0
+
+### 数据库初始化
+
+```bash
+# 建库建表（脚本自带 CREATE DATABASE）
+mysql -u root -p < database/schema.sql
+# 写入演示数据（10名学生、8名维修人员、14个工单，覆盖全部状态）
+python database/init_data.py
+```
 
 ### 后端启动
 
 ```bash
 cd backend
 pip install -r requirements.txt
-# 修改 app/config.py 中的数据库连接配置
+# 数据库连接串通过环境变量 DATABASE_URL 指定（默认本机 root 空密码，无需改代码）
+# 例：PowerShell: $env:DATABASE_URL="mysql+pymysql://root:密码@localhost:3306/dorm_repair?charset=utf8mb4"
 python run.py
 ```
 
@@ -134,14 +149,7 @@ npm install
 npm run dev
 ```
 
-### 数据库初始化
-
-```bash
-# 执行建表脚本
-mysql -u root -p < database/schema.sql
-# 插入测试数据
-python database/init_data.py
-```
+访问 http://localhost:5173 。演示账号：`admin / admin123`（管理员）、`worker01~08 / 123456`（维修人员）、`2405001~2405010 / 123456`（学生）。
 
 ## 团队分工
 
