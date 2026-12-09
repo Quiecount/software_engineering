@@ -173,3 +173,17 @@ body,
   font-size: 13px;
   font-weight: 600;
 }
+
+.el-dialog {
+  max-width: calc(100vw - 32px);
+}
+
+.el-drawer {
+  max-width: 100vw;
+}
+
+@media (max-width: 768px) {
+  .page-card {
+    padding: 16px;
+  }
+}

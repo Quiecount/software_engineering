@@ -10,7 +10,7 @@ from app.utils.response import err, ok
 
 auth_bp = Blueprint('auth', __name__)
 
-VALID_ROLES = ('student', 'worker', 'admin')
+PUBLIC_REGISTER_ROLES = ('student', 'worker')
 PHONE_RE = re.compile(r'^1[3-9]\d{9}$')
 
 
@@ -25,8 +25,8 @@ def register():
 
     if not username or not password or not role or not name:
         return err('用户名、密码、姓名、角色均为必填项')
-    if role not in VALID_ROLES:
-        return err('角色不合法')
+    if role not in PUBLIC_REGISTER_ROLES:
+        return err('公共注册仅支持学生和维修人员')
     if len(password) < 6:
         return err('密码长度不能少于6位')
     if User.query.filter_by(username=username).first():

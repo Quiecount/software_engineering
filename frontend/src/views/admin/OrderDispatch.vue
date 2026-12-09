@@ -16,9 +16,9 @@
             <el-icon style="margin-right: 4px"><MagicStick /></el-icon>一键自动派单
           </el-button>
           <el-input v-model="keyword" placeholder="搜索工单号/位置/描述" style="width: 220px" clearable
-                    @keyup.enter="load" @clear="load">
+                    @keyup.enter="onSearch" @clear="onSearch">
             <template #append>
-              <el-button :icon="Search" @click="load" />
+              <el-button :icon="Search" @click="onSearch" />
             </template>
           </el-input>
         </div>
@@ -137,13 +137,16 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { batchAutoDispatch, getConfig, listWorkers, updateConfig } from '../../api/admin'
-import { assignOrder, listOrders, reassignOrder } from '../../api/orders'
+import { assignOrder, getOrder, listOrders, reassignOrder } from '../../api/orders'
 import { categoryLabel, statusLabel, statusType } from '../../utils/format'
 
+const route = useRoute()
+const router = useRouter()
 const keyword = ref('')
 const page = ref(1)
 const pageSize = 10
@@ -260,6 +263,15 @@ async function toggleAuto(val) {
 }
 
 async function doBatchAuto() {
+  try {
+    await ElMessageBox.confirm(
+      '将对工单池中全部待派工单执行自动匹配派单，是否继续？',
+      '批量自动派单',
+      { type: 'warning', confirmButtonText: '开始派单', cancelButtonText: '取消' }
+    )
+  } catch (e) {
+    return
+  }
   batchLoading.value = true
   try {
     const res = await batchAutoDispatch()
@@ -268,6 +280,11 @@ async function doBatchAuto() {
   } finally {
     batchLoading.value = false
   }
+}
+
+function onSearch() {
+  page.value = 1
+  load()
 }
 
 async function load() {
@@ -317,11 +334,30 @@ async function doAssign() {
   }
 }
 
+async function openOrderFromQuery() {
+  const orderId = Number(route.query.orderId)
+  if (!orderId) return
+  try {
+    const res = await getOrder(orderId)
+    const order = res.data
+    if (order.status === 'submitted') {
+      openAssign(order)
+    } else if (order.status === 'assigned' || order.status === 'repairing') {
+      openReassign(order)
+    }
+  } catch (e) {
+    // 请求封装已统一提示错误
+  } finally {
+    router.replace({ path: route.path, query: {} })
+  }
+}
+
 onMounted(async () => {
   await Promise.all([load(), loadAll()])
   const [wRes, cRes] = await Promise.all([listWorkers(), getConfig()])
   workers.value = wRes.data
   autoEnabled.value = cRes.data.auto_dispatch_enabled
+  await openOrderFromQuery()
 })
 </script>
 

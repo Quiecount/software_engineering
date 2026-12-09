@@ -65,7 +65,12 @@ const router = useRouter()
 const userStore = useUserStore()
 const user = userStore.user
 
-const activeMenu = computed(() => route.path)
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/admin/orders/')) {
+    return '/admin/dispatch'
+  }
+  return route.path
+})
 
 function onCommand(cmd) {
   if (cmd === 'logout') {
@@ -179,5 +184,44 @@ function onCommand(cmd) {
 .content {
   padding: 24px 28px 40px;
   flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 64px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .side-menu :deep(.el-menu-item) {
+    margin: 4px 6px;
+    padding-left: 0 !important;
+    justify-content: center;
+  }
+
+  .side-menu :deep(.el-menu-item.is-active) {
+    padding-left: 0 !important;
+  }
+
+  .side-menu :deep(.el-menu-item span) {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .content {
+    padding: 16px;
+    overflow-x: auto;
+  }
 }
 </style>

@@ -3,7 +3,7 @@
     <div class="register-card">
       <h2>注册账号</h2>
       <p class="sub">加入宿舍报修与进度追踪系统</p>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px" scroll-to-error>
         <el-form-item label="角色" prop="role">
           <el-radio-group v-model="form.role">
             <el-radio value="student">学生</el-radio>

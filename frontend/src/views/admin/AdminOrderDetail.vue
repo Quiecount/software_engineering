@@ -14,12 +14,12 @@
         </div>
         <div class="banner-actions">
           <el-button v-if="order.status === 'submitted'" type="warning" round size="large"
-                     class="action-btn" @click="router.push('/admin/dispatch')">
+                     class="action-btn" @click="goDispatch">
             去派单
           </el-button>
           <el-button v-else-if="order.status === 'assigned' || order.status === 'repairing'"
                      type="warning" round size="large" plain class="action-btn"
-                     @click="router.push('/admin/dispatch')">
+                     @click="goDispatch">
             去转派
           </el-button>
           <div v-if="order.rating" class="rated-box">
@@ -142,6 +142,10 @@ const bannerColor = computed(() => {
 async function loadOrder() {
   const res = await getOrder(route.params.id)
   order.value = res.data
+}
+
+function goDispatch() {
+  router.push({ path: '/admin/dispatch', query: { orderId: order.value.id } })
 }
 
 onMounted(loadOrder)

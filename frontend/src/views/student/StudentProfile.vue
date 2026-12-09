@@ -62,7 +62,7 @@
       </el-form>
     </div>
 
-    <div class="page-card">
+    <div class="page-card" v-loading="statsLoading">
       <div class="page-title">报修统计</div>
       <div class="stats-row">
         <div class="mini-stat">
@@ -93,6 +93,7 @@ import { useUserStore } from '../../stores/user'
 const userStore = useUserStore()
 const user = userStore.user
 const loading = ref(false)
+const statsLoading = ref(true)
 const stats = reactive({ total: 0, processing: 0, completed: 0 })
 
 const form = reactive({
@@ -118,8 +119,12 @@ async function save() {
 }
 
 onMounted(async () => {
-  const res = await studentStats()
-  Object.assign(stats, res.data)
+  try {
+    const res = await studentStats()
+    Object.assign(stats, res.data)
+  } finally {
+    statsLoading.value = false
+  }
 })
 </script>
 

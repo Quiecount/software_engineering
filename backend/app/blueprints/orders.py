@@ -380,8 +380,8 @@ def upload_images(order_id):
     user = g.current_user
     image_type = request.form.get('type', 'report')
     if image_type == 'report':
-        if order.student_id != user.id or order.status != 'submitted':
-            return err('仅报修学生在派单前可上传报修图片', 403)
+        if order.student_id != user.id or order.status not in ('submitted', 'assigned', 'repairing'):
+            return err('仅报修学生本人可在维修完成前上传报修图片', 403)
     elif image_type == 'repair':
         if order.worker_id != user.id or order.status not in ('repairing', 'completed'):
             return err('仅负责维修人员可上传维修后图片', 403)

@@ -1,5 +1,5 @@
 <template>
-  <div class="stats-page">
+  <div class="stats-page" v-loading="loading">
     <div class="charts-grid">
       <div class="page-card">
         <div class="page-title">报修类型占比</div>
@@ -57,10 +57,24 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import * as echarts from 'echarts'
+import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts'
+import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
+import * as echarts from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
 
 import request from '../../utils/request'
 import { statsBuilding, statsCategory, statsDaily, statsEfficiency } from '../../api/admin'
+
+echarts.use([
+  BarChart,
+  GaugeChart,
+  LineChart,
+  PieChart,
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+  CanvasRenderer
+])
 
 const pieRef = ref()
 const lineRef = ref()
@@ -68,6 +82,7 @@ const barRef = ref()
 const gaugeRef = ref()
 const efficiency = ref([])
 const charts = []
+const loading = ref(true)
 
 function renderChart(el, option) {
   const chart = echarts.init(el)
@@ -108,7 +123,9 @@ onMounted(async () => {
     statsDaily(14),
     statsBuilding(),
     statsEfficiency()
-  ])
+  ]).finally(() => {
+    loading.value = false
+  })
   efficiency.value = effRes.data
 
   const avgScoreData = effRes.data.filter((e) => e.avg_score != null)
@@ -156,10 +173,17 @@ onMounted(async () => {
       data: buildRes.data.map((b) => b.count),
       itemStyle: {
         borderRadius: [6, 6, 0, 0],
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#5a85ff' },
-          { offset: 1, color: '#2f6bff' }
-        ])
+        color: {
+          type: 'linear',
+          x: 0,
+          y: 0,
+          x2: 0,
+          y2: 1,
+          colorStops: [
+            { offset: 0, color: '#5a85ff' },
+            { offset: 1, color: '#2f6bff' }
+          ]
+        }
       }
     }]
   })

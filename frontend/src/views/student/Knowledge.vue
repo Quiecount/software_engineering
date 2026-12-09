@@ -1,5 +1,5 @@
 <template>
-  <div class="knowledge-page">
+  <div class="knowledge-page" v-loading="loading">
     <div class="k-hero hero-gradient">
       <div>
         <div class="pill-badge k-badge">📚 报修知识库</div>
@@ -89,6 +89,7 @@ const category = ref('')
 const keyword = ref('')
 const drawerVisible = ref(false)
 const current = ref({})
+const loading = ref(true)
 
 const CATEGORY_GRADIENT = {
   water: 'linear-gradient(120deg, #1d4ed8, #5a85ff)',
@@ -120,8 +121,12 @@ function goSubmit() {
 }
 
 onMounted(async () => {
-  const res = await listKnowledge()
-  list.value = res.data
+  try {
+    const res = await listKnowledge()
+    list.value = res.data
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 

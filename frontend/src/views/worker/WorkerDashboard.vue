@@ -1,5 +1,5 @@
 <template>
-  <div class="dashboard">
+  <div class="dashboard" v-loading="loading">
     <!-- 主视觉区 -->
     <div class="hero hero-gradient worker-hero">
       <div class="hero-inner">
@@ -125,7 +125,7 @@ import { ElMessage } from 'element-plus'
 import { getSchedule, grabOrder, listOrders } from '../../api/orders'
 import Empty from '../../components/Empty.vue'
 import OrderCard from '../../components/OrderCard.vue'
-import { CATEGORY_MAP, categoryLabel } from '../../utils/format'
+import { CATEGORY_MAP, categoryLabel, formatDateLocal } from '../../utils/format'
 import { useUserStore } from '../../stores/user'
 
 const router = useRouter()
@@ -139,6 +139,7 @@ const schedule = ref([])
 const grabbingId = ref(null)
 const grabVisible = ref(false)
 const grabTarget = ref(null)
+const loading = ref(true)
 
 function tomorrowStr() {
   const d = new Date()
@@ -150,7 +151,7 @@ function tomorrowStr() {
 }
 const grabForm = reactive({ scheduled_date: tomorrowStr() })
 
-const todayStr = new Date().toISOString().slice(0, 10)
+const todayStr = formatDateLocal()
 
 const counts = computed(() => ({
   assigned: orders.value.filter((o) => o.status === 'assigned').length,
@@ -223,7 +224,11 @@ async function loadSchedule() {
 }
 
 onMounted(async () => {
-  await Promise.all([loadOrders(), loadPool(), loadSchedule()])
+  try {
+    await Promise.all([loadOrders(), loadPool(), loadSchedule()])
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 

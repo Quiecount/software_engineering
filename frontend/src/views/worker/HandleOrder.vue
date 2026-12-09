@@ -253,11 +253,19 @@ async function doComplete() {
   completeLoading.value = true
   try {
     const files = repairImages.value.map((f) => f.raw).filter(Boolean)
+    let imageTip = ''
     if (files.length) {
-      await uploadImages(order.value.id, files, 'repair').catch(() => {})
+      try {
+        await uploadImages(order.value.id, files, 'repair')
+      } catch (e) {
+        imageTip = '维修后照片上传失败，工单仍会标记完成；如需补录请联系管理员'
+      }
     }
     await completeOrder(order.value.id, { ...completeForm })
     ElMessage.success('已标记维修完成，等待学生评价')
+    if (imageTip) {
+      ElMessage.warning(imageTip)
+    }
     completeVisible.value = false
     await loadOrder()
   } finally {

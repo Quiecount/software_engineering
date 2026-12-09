@@ -78,12 +78,12 @@ import { useRouter } from 'vue-router'
 
 import { getSchedule } from '../../api/orders'
 import Empty from '../../components/Empty.vue'
-import { categoryLabel, statusLabel } from '../../utils/format'
+import { categoryLabel, formatDateLocal, statusLabel } from '../../utils/format'
 
 const router = useRouter()
 const view = ref('month')
 const orders = ref([])
-const todayStr = new Date().toISOString().slice(0, 10)
+const todayStr = formatDateLocal()
 const selectedDate = ref(new Date())
 
 const selectedStr = computed(() => formatDate(selectedDate.value))
@@ -240,5 +240,37 @@ onMounted(async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 560px;
+}
+
+@media (max-width: 768px) {
+  .head-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .week-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .week-col {
+    flex: 0 0 112px;
+  }
+
+  .day-picker {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .day-picker .el-button {
+    margin-left: 0 !important;
+  }
+
+  .desc {
+    max-width: calc(100vw - 96px);
+  }
 }
 </style>

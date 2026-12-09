@@ -1,5 +1,9 @@
 <template>
-  <div class="order-card" :style="{ '--accent': statusColor(order.status) }" @click="$emit('click')">
+  <div class="order-card" :style="{ '--accent': statusColor(order.status) }"
+       role="button" tabindex="0"
+       @click="$emit('click')"
+       @keyup.enter="$emit('click')"
+       @keyup.space.prevent="$emit('click')">
     <div class="card-head">
       <span class="order-no">{{ order.order_no }}</span>
       <el-tag :type="statusType(order.status)" size="small" effect="light" round>

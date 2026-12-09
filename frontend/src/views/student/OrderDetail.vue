@@ -1,4 +1,7 @@
 <template>
+  <div v-if="!order" class="page-card" v-loading="loading" style="min-height: 160px">
+    <Empty v-if="!loading" text="工单不存在或加载失败" />
+  </div>
   <div v-if="order" class="detail-page">
     <div class="page-card head-card">
       <div class="status-banner" :style="{ '--banner-color': bannerColor }">
@@ -9,13 +12,16 @@
             {{ statusLabel(order.status) }}
           </div>
         </div>
-        <el-button v-if="order.status === 'completed'" type="warning" round size="large"
-                  class="rate-btn" @click="rateVisible = true">
-          <el-icon style="margin-right: 4px"><Star /></el-icon>评价本次维修
-        </el-button>
-        <div v-if="order.rating" class="rated-box">
-          <el-icon color="#ffd166"><StarFilled /></el-icon>
-          已评价：速度 {{ order.rating.speed_score }} 星 / 质量 {{ order.rating.quality_score }} 星
+        <div class="banner-actions">
+          <el-button round plain :loading="loading" @click="loadOrder">刷新进度</el-button>
+          <el-button v-if="order.status === 'completed'" type="warning" round size="large"
+                    class="rate-btn" @click="rateVisible = true">
+            <el-icon style="margin-right: 4px"><Star /></el-icon>评价本次维修
+          </el-button>
+          <div v-if="order.rating" class="rated-box">
+            <el-icon color="#ffd166"><StarFilled /></el-icon>
+            已评价：速度 {{ order.rating.speed_score }} 星 / 质量 {{ order.rating.quality_score }} 星
+          </div>
         </div>
       </div>
       <el-descriptions :column="2" border class="info-desc">
@@ -99,6 +105,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { getOrder } from '../../api/orders'
+import Empty from '../../components/Empty.vue'
 import RatingDialog from '../../components/RatingDialog.vue'
 import StatusTimeline from '../../components/StatusTimeline.vue'
 import { categoryLabel, statusLabel, statusType } from '../../utils/format'
@@ -106,6 +113,7 @@ import { categoryLabel, statusLabel, statusType } from '../../utils/format'
 const route = useRoute()
 const order = ref(null)
 const rateVisible = ref(false)
+const loading = ref(true)
 
 const reportImages = computed(() => (order.value?.images || []).filter((i) => i.type === 'report'))
 const repairImages = computed(() => (order.value?.images || []).filter((i) => i.type === 'repair'))
@@ -122,8 +130,13 @@ const bannerColor = computed(() => {
 })
 
 async function loadOrder() {
-  const res = await getOrder(route.params.id)
-  order.value = res.data
+  loading.value = true
+  try {
+    const res = await getOrder(route.params.id)
+    order.value = res.data
+  } finally {
+    loading.value = false
+  }
 }
 
 onMounted(loadOrder)
@@ -177,6 +190,14 @@ onMounted(loadOrder)
 .rate-btn {
   font-weight: 700;
   box-shadow: 0 6px 16px rgba(21, 46, 105, 0.3);
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .rated-box {
@@ -246,5 +267,18 @@ onMounted(loadOrder)
   padding: 12px 16px;
   color: #606266;
   margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .status-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .banner-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 </style>

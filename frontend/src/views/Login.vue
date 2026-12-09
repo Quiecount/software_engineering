@@ -33,7 +33,8 @@
           <h3>欢迎登录</h3>
           <p class="login-sub">选择角色并输入账号密码</p>
           <el-segmented v-model="role" :options="roleOptions" block class="role-seg" />
-          <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="doLogin">
+          <el-form ref="formRef" :model="form" :rules="rules" size="large" scroll-to-error
+                   @keyup.enter="doLogin">
             <el-form-item prop="username">
               <el-input v-model="form.username" placeholder="用户名 / 学号" :prefix-icon="User" />
             </el-form-item>
@@ -50,9 +51,15 @@
           </div>
           <el-divider class="demo-divider">演示账号（点击填充）</el-divider>
           <div class="demo-accounts">
-            <el-tag @click="fill('admin', 'admin123')" class="demo-tag" effect="plain" type="primary">管理员</el-tag>
-            <el-tag @click="fill('worker01', '123456')" class="demo-tag" effect="plain" type="success">维修人员</el-tag>
-            <el-tag @click="fill('2405001', '123456')" class="demo-tag" effect="plain" type="warning">学生</el-tag>
+            <el-tag role="button" tabindex="0" @click="fill('admin', 'admin123', 'admin')"
+                    @keyup.enter="fill('admin', 'admin123', 'admin')"
+                    class="demo-tag" effect="plain" type="primary">管理员</el-tag>
+            <el-tag role="button" tabindex="0" @click="fill('worker01', '123456', 'worker')"
+                    @keyup.enter="fill('worker01', '123456', 'worker')"
+                    class="demo-tag" effect="plain" type="success">维修人员</el-tag>
+            <el-tag role="button" tabindex="0" @click="fill('2405001', '123456', 'student')"
+                    @keyup.enter="fill('2405001', '123456', 'student')"
+                    class="demo-tag" effect="plain" type="warning">学生</el-tag>
           </div>
         </div>
       </div>
@@ -244,7 +251,8 @@ function scrollTo(id) {
   }
 }
 
-function fill(username, password) {
+function fill(username, password, targetRole) {
+  role.value = targetRole
   form.username = username
   form.password = password
 }
@@ -780,6 +788,21 @@ async function doLogin() {
 }
 
 @media (max-width: 640px) {
+  .nav-bar {
+    padding: 0 16px;
+    gap: 16px;
+  }
+
+  .brand-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-bar > .el-button {
+    flex-shrink: 0;
+  }
+
   .stats-inner,
   .roles-grid {
     grid-template-columns: 1fr;

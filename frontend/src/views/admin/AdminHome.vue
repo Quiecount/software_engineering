@@ -1,5 +1,5 @@
 <template>
-  <div class="admin-home">
+  <div class="admin-home" v-loading="loading">
     <el-alert v-if="data.timeout_count > 0" type="error" show-icon :closable="false"
               style="margin-bottom: 16px">
       <template #title>
@@ -104,13 +104,14 @@
 </template>
 
 <script setup>
-import { onMounted, reactive } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { overview } from '../../api/admin'
 import { statusLabel, statusType } from '../../utils/format'
 
 const router = useRouter()
+const loading = ref(true)
 
 const data = reactive({
   today_orders: 0,
@@ -129,8 +130,12 @@ function goDetail(row) {
 }
 
 onMounted(async () => {
-  const res = await overview()
-  Object.assign(data, res.data)
+  try {
+    const res = await overview()
+    Object.assign(data, res.data)
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 
@@ -180,6 +185,23 @@ onMounted(async () => {
 
   .bottom-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
   }
 }
 </style>

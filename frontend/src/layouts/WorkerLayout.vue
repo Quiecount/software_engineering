@@ -114,6 +114,7 @@ function onCommand(cmd) {
   text-decoration: none;
   font-size: 14px;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .nav a:hover,
@@ -149,5 +150,41 @@ function onCommand(cmd) {
   max-width: 1100px;
   margin: 0 auto;
   padding: 24px 20px 40px;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .nav {
+    margin-left: 4px;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav a {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .specialty,
+  .user-name {
+    display: none;
+  }
+
+  .content {
+    padding: 16px 12px 28px;
+  }
 }
 </style>

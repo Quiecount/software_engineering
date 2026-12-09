@@ -3,7 +3,8 @@
     <div class="page-title">一键报修</div>
     <p class="text-muted desc">请填写报修信息，提交后管理员将尽快派发维修人员上门处理</p>
 
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="100px" class="repair-form">
+    <el-form ref="formRef" :model="form" :rules="rules" label-width="100px" scroll-to-error
+             class="repair-form">
       <div class="form-section">报修信息</div>
       <el-form-item label="报修类型" prop="category">
         <div class="cat-grid">
@@ -76,6 +77,7 @@
         <el-icon color="#10b981" :size="48"><CircleCheckFilled /></el-icon>
         <p>您的报修工单已提交！</p>
         <div class="order-no-box">工单号：{{ createdOrder?.order_no }}</div>
+        <p v-if="submitMessage" class="text-muted">{{ submitMessage }}</p>
         <p class="text-muted">可在「首页-我的报修」中查看处理进度</p>
       </div>
       <template #footer>
@@ -120,6 +122,7 @@ const confirmVisible = ref(false)
 const successVisible = ref(false)
 const createdOrder = ref(null)
 const images = ref([])
+const submitMessage = ref('')
 
 const form = reactive({
   category: '',
@@ -149,12 +152,21 @@ async function doSubmit() {
   try {
     const res = await createOrder({ ...form })
     const files = images.value.map((f) => f.raw).filter(Boolean)
+    let imageTip = ''
     if (files.length) {
-      await uploadImages(res.data.id, files, 'report').catch(() => {})
+      try {
+        await uploadImages(res.data.id, files, 'report')
+      } catch (e) {
+        imageTip = '工单已提交，但报修图片上传失败，请稍后在工单详情中联系维修人员'
+      }
     }
     createdOrder.value = res.data
+    submitMessage.value = res.message || ''
     confirmVisible.value = false
     successVisible.value = true
+    if (imageTip) {
+      ElMessage.warning(imageTip)
+    }
   } finally {
     loading.value = false
   }
@@ -277,6 +289,34 @@ function goDetail() {
 @media (max-width: 768px) {
   .cat-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .repair-form :deep(.el-form-item) {
+    display: block;
+  }
+
+  .repair-form :deep(.el-form-item__label) {
+    width: auto !important;
+    text-align: left;
+  }
+
+  .repair-form :deep(.el-form-item__content) {
+    margin-left: 0 !important;
+  }
+
+  .room-row {
+    flex-direction: column;
+  }
+
+  .room-row .el-input,
+  .repair-form :deep(.el-select) {
+    width: 100% !important;
+  }
+
+  .repair-form :deep(.el-upload--picture-card),
+  .repair-form :deep(.el-upload-list--picture-card .el-upload-list__item) {
+    width: 96px;
+    height: 96px;
   }
 }
 </style>

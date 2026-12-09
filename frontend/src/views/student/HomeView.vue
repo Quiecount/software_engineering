@@ -1,5 +1,5 @@
 <template>
-  <div class="home">
+  <div class="home" v-loading="loading">
     <el-alert v-if="stats.unrated > 0" type="warning" show-icon :closable="false"
               style="margin-bottom: 16px">
       <template #title>
@@ -178,6 +178,7 @@ const activeTab = ref('all')
 const noticeVisible = ref(false)
 const currentNotice = ref({})
 const ordersRef = ref(null)
+const loading = ref(true)
 
 const latestOrder = computed(() => {
   const processing = orders.value.filter((o) => !['rated'].includes(o.status))
@@ -221,14 +222,18 @@ function openNotice(item) {
 }
 
 onMounted(async () => {
-  const [statsRes, ordersRes, annoRes] = await Promise.all([
-    studentStats(),
-    listOrders({ page: 1, page_size: 50 }),
-    listAnnouncements({ limit: 5 })
-  ])
-  Object.assign(stats, statsRes.data)
-  orders.value = ordersRes.data.list
-  announcements.value = annoRes.data
+  try {
+    const [statsRes, ordersRes, annoRes] = await Promise.all([
+      studentStats(),
+      listOrders({ page: 1, page_size: 50 }),
+      listAnnouncements({ limit: 5 })
+    ])
+    Object.assign(stats, statsRes.data)
+    orders.value = ordersRes.data.list
+    announcements.value = annoRes.data
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 

@@ -54,7 +54,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 
 import { listUsers, toggleUserStatus } from '../../api/admin'
@@ -101,6 +101,17 @@ async function load() {
 }
 
 async function toggleStatus(row, val) {
+  if (!val) {
+    try {
+      await ElMessageBox.confirm(
+        `确认禁用账号「${row.name}」吗？禁用后该用户将无法登录系统。`,
+        '禁用账号',
+        { type: 'warning', confirmButtonText: '确认禁用', cancelButtonText: '取消' }
+      )
+    } catch (e) {
+      return
+    }
+  }
   await toggleUserStatus(row.id, val ? 1 : 0)
   ElMessage.success(val ? '已启用' : '已禁用')
   await load()
